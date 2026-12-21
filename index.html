@@ -1,589 +1,355 @@
-<!DOCTYPE html>
-
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My GIF Gallery</title>
-    <style>
-        /* --- Reset and Basic Styles --- */
-        body, html {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #002209;
-            user-select: none;
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
-        }
-
-        /* --- CUSTOM ALERT MESSAGE --- */
-        #custom-alert {
-            display: none;
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: rgba(0, 77, 19, 0.95);
-            border: 2px solid #00ff40;
-            color: white;
-            padding: 20px 40px;
-            border-radius: 10px;
-            z-index: 9999;
-            box-shadow: 0 0 30px rgba(0, 255, 64, 0.5);
-            text-align: center;
-            font-weight: bold;
-            font-size: 1.2em;
-            pointer-events: none;
-        }
-
-        /* --- ANIMATED BACKGROUND --- */
-        .background-animation {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle at center, #004d13 0%, #001a07 100%);
-            z-index: -1;
-            overflow: hidden;
-        }
-
-        .big-star {
-            position: absolute;
-            background: white;
-            border-radius: 50%;
-            filter: blur(1px);
-            box-shadow: 0 0 10px white, 0 0 20px white;
-            opacity: 0;
-            animation: bigStarBlink 4s infinite ease-in-out;
-        }
-
-        @keyframes bigStarBlink {
-            0%, 100% { opacity: 0; transform: scale(0.5); }
-            50% { opacity: 0.8; transform: scale(1.2); }
-        }
-
-        .floating-light {
-            position: absolute;
-            border-radius: 50%;
-            opacity: 0;
-            animation: floatGlow 12s infinite linear;
-            filter: blur(3px);
-        }
-
-        @keyframes floatGlow {
-            0% { transform: translateY(110vh) scale(0.5); opacity: 0; }
-            50% { opacity: 0.5; }
-            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
-        }
-
-        /* --- ANIMATIONS --- */
-        @keyframes floating {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-15px); }
-        }
-
-        @keyframes gradientMove {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        @keyframes marquee-dynamic {
-            0% { transform: translateX(var(--marquee-start)); }
-            100% { transform: translateX(var(--marquee-end)); }
-        }
-
-        /* --- MARQUEE STYLE --- */
-        .container-letreiro-wrs {
-            width: 100%;
-            max-width: 960px;
-            height: 100px;
-            margin: 0 auto 20px auto;
-            position: relative;
-            border-radius: 12px;
-            border: 2px solid #00ff40;
-            overflow: hidden;
-            background: #00330d;
-            display: flex;
-            align-items: center;
-            box-shadow: 0 0 20px rgba(0, 255, 64, 0.3);
-        }
-
-        .texto-letreiro-wrapper {
-            position: relative;
-            z-index: 2;
-            width: 100%;
-            overflow: hidden;
-            white-space: nowrap;
-        }
-
-        .texto-letreiro-wrapper span {
-            display: inline-block;
-            font-size: 2.2em;
-            font-weight: bold;
-            color: #fff;
-            text-shadow: 0 0 10px #00ff40;
-            animation: marquee-dynamic 15s linear infinite;
-        }
-
-        .gradient-text-anim {
-            background: linear-gradient(270deg, #ffffff, #00ff40, #ffffff, #00ff40);
-            background-size: 400% 400%;
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            animation: gradientMove 5s ease infinite;
-        }
-
-        .gradient-btn-anim {
-            background: linear-gradient(270deg, #00ff40, #ffffff, #00ff40, #ffffff);
-            background-size: 400% 400%;
-            color: #00330d;
-            border: none;
-            padding: 10px 20px;
-            font-size: 1em;
-            font-weight: bold;
-            cursor: pointer;
-            border-radius: 5px;
-            animation: gradientMove 5s ease infinite;
-            transition: box-shadow 0.3s ease, transform 0.2s;
-        }
-
-        #btn-entrar {
-            width: 130px;
-            height: 130px;
-            border-radius: 50%;
-            padding: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2em;
-            animation: gradientMove 5s ease infinite, floating 3s ease-in-out infinite;
-        }
-
-        .gradient-btn-anim:hover {
-            box-shadow: 0 0 20px #00ff40, 0 0 40px #00ff40;
-            transform: scale(1.05);
-        }
-
-        .animated-bar {
-            background: linear-gradient(90deg, #00ff40, #00ff40, #00ff40);
-            background-size: 200% auto;
-            padding: 8px 0;
-            border-radius: 4px;
-            font-weight: bold;
-            margin-bottom: 15px;
-            overflow: hidden;
-            white-space: nowrap;
-            position: relative;
-            display: flex;
-        }
-
-        .animated-bar span {
-            display: inline-block;
-            color: #000;
-            animation: marquee-dynamic 12s linear infinite;
-            will-change: transform;
-        }
-
-        /* --- WRS MUSIC PLAYER --- */
-        .wrs-music-player {
-            max-width: 960px;
-            margin: 0 auto 25px auto;
-            background: linear-gradient(270deg, #00ff40, #ffffff, #00ff40);
-            background-size: 400% 400%;
-            animation: gradientMove 8s ease infinite;
-            padding: 10px 15px;
-            border-radius: 50px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            box-shadow: 0 0 20px rgba(0, 255, 64, 0.4);
-            border: 2px solid #fff;
-        }
-
-        .player-controls { display: flex; align-items: center; gap: 8px; }
-        .play-btn {
-            background: #00330d;
-            color: white;
-            border: none;
-            width: 35px;
-            height: 35px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: 0.3s;
-        }
-        .play-btn:hover { background: #00ff40; transform: scale(1.1); }
-
-        .track-info {
-            flex-grow: 1;
-            color: #00330d;
-            font-size: 0.85em;
-            font-weight: bold;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            text-align: left;
-        }
-
-        .volume-container { display: flex; align-items: center; gap: 5px; }
-        .volume-slider { cursor: pointer; accent-color: #00330d; width: 70px; }
-
-        /* --- FOOTER --- */
-        footer {
-            margin-top: 40px;
-            padding: 15px 0;
-            text-align: center;
-            width: 100%;
-        }
-
-        .neon-footer-text {
-            font-size: 0.9em;
-            font-weight: normal;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            background: linear-gradient(270deg, #00ff40, #ffffff, #00ff40, #ffffff);
-            background-size: 400% 400%;
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            animation: gradientMove 5s ease infinite;
-            filter: drop-shadow(0 0 5px #00ff40);
-            opacity: 0.8;
-        }
-
-        /* --- SCREEN STRUCTURE --- */
-        #intro-screen {
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            width: 100%; height: 100%; position: absolute; z-index: 10;
-            transition: opacity 1s;
-        }
-
-        #gallery-screen {
-            display: none; opacity: 0; width: 100%; height: 100%;
-            position: absolute; z-index: 5; transition: opacity 1s;
-            overflow-y: auto; padding: 20px; box-sizing: border-box;
-            color: white; text-align: center;
-        }
-
-        #gallery-screen.active { display: block; opacity: 1; }
-
-        .profile-frame {
-            width: 200px;
-            height: 200px;
-            border-radius: 50%;
-            border: 3px solid #fff;
-            margin: 10px auto;
-            overflow: hidden;
-            box-shadow: 0 0 20px rgba(255,255,255,0.5);
-            animation: floating 4s ease-in-out infinite;
-        }
-        .profile-frame img { width: 100%; height: 100%; object-fit: cover; }
-
-        .nav-buttons { margin: 20px 0; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-
-        .content-section { display: none; margin-top: 20px; max-width: 1000px; margin-left: auto; margin-right: auto; }
-        .content-section.active { display: block; }
-
-        .gif-grid { display: grid; gap: 15px; margin-bottom: 30px; }
-        .grid-compact { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
-        .grid-normal { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
-
-        .gif-item { background: rgba(255, 255, 255, 0.1); padding: 8px; border-radius: 5px; transition: 0.3s; }
-        .gif-item:hover { box-shadow: 0 0 20px #00ff40; transform: translateY(-5px); }
-        .gif-item img { width: 100%; border-radius: 3px; }
-
-        .info-box {
-            background: rgba(0, 255, 64, 0.15);
-            border: 1px solid rgba(255,255,255,0.2);
-            padding: 15px; border-radius: 8px; transition: 0.3s ease; text-align: left;
-        }
-        .info-box:hover { box-shadow: 0 0 20px #00ff40; transform: translateY(-5px); background: rgba(0, 255, 64, 0.25); }
-        .info-box h3 { border-bottom: 1px solid #00ff40; color: #00ff40; margin-top: 0; }
-
-        /* ===== NEW LOOK: NEON GREEN ===== */
-        :root {
-            --cor-fundo: #051008;
-            --roxo: #33ea61;
-            --lilas: #84fca2;
-            --rosa: #79f999;
-            --brilho: rgba(85, 247, 126, .55);
-        }
-
-        body, html { background: #051008; color: #fff; }
-
-        .background-animation {
-            background:
-                radial-gradient(ellipse at 18% 22%, rgba(51, 234, 97, .38) 0%, transparent 42%),
-                radial-gradient(ellipse at 82% 78%, rgba(38, 211, 81, .25) 0%, transparent 44%),
-                radial-gradient(ellipse at 50% 50%, #0b2c13 0%, #091e0e 55%, #051008 100%);
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        /* Background remains visible behind the intro and gallery */
-        #intro-screen, #gallery-screen {
-            z-index: 2;
-            background: transparent;
-        }
-
-        #gallery-screen {
-            background: linear-gradient(180deg, rgba(5, 16, 8, .12), rgba(5, 16, 8, .28));
-        }
-
-        .big-star {
-            background: #d0fedc;
-            box-shadow: 0 0 12px #79f999, 0 0 28px #55f77e;
-        }
-
-        .floating-light {
-            background: #55f77e !important;
-            box-shadow: 0 0 35px #55f77e;
-            filter: blur(8px);
-        }
-
-        #intro-screen h1 {
-            text-shadow: 0 0 18px rgba(132, 252, 162, .65);
-        }
-
-        #gallery-screen > * {
-            position: relative;
-        }
-
-        #gallery-screen::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: -1;
-            background:
-                radial-gradient(circle at 12% 18%, rgba(85, 247, 126, .12), transparent 28%),
-                radial-gradient(circle at 88% 72%, rgba(121, 249, 153, .10), transparent 30%);
-        }
-
-        .container-letreiro-wrs {
-            background: linear-gradient(120deg, #0b2b13, #105221, #0b2b13);
-            border: 2px solid #84fca2;
-            box-shadow: 0 0 15px #33ea61, inset 0 0 20px #21a843;
-            border-radius: 18px;
-        }
-
-        .texto-letreiro-wrapper span { text-shadow: 0 0 10px #84fca2, 0 0 25px #33ea61; }
-
-        .gradient-text-anim {
-            background: linear-gradient(270deg, #fff, #d5ffe0, #84fca2, #abfcbf, #fff);
-            background-size: 400% 400%;
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            filter: drop-shadow(0 0 9px #33ea61);
-        }
-
-        .gradient-btn-anim {
-            background: linear-gradient(135deg, #33ea61, #26d351, #22ce4d);
-            background-size: 300% 300%;
-            color: white;
-            border: 1px solid #d5ffe0;
-            border-radius: 12px;
-            box-shadow: 0 0 12px rgba(51, 234, 97, .5);
-            animation: gradientMove 6s ease infinite;
-        }
-
-        .gradient-btn-anim:hover {
-            box-shadow: 0 0 15px #84fca2, 0 0 35px #33ea61;
-            transform: translateY(-3px) scale(1.04);
-        }
-
-        #btn-entrar {
-            border: 2px solid #d5ffe0;
-            border-radius: 50%;
-            background: radial-gradient(circle, #26d351, #21a843);
-            box-shadow: 0 0 20px #55f77e, 0 0 55px rgba(38, 211, 81, .6);
-        }
-
-        .animated-bar {
-            background: linear-gradient(90deg, #21a843, #26d351, #33ea61);
-            box-shadow: 0 0 15px rgba(85, 247, 126, .4);
-            border: 1px solid #b4fec7;
-        }
-
-        .animated-bar span { color: white; text-shadow: 0 0 8px #fff; }
-
-        .wrs-music-player {
-            background: linear-gradient(120deg, #0b2c13, #21a843, #105221);
-            border: 1px solid #b4fec7;
-            border-radius: 18px;
-            box-shadow: 0 0 18px rgba(85, 247, 126, .55);
-        }
-
-        .play-btn {
-            background: #0b2b13;
-            color: #d0fedc;
-            border: 1px solid #84fca2;
-            box-shadow: 0 0 8px rgba(85, 247, 126, .4);
-        }
-
-        .play-btn:hover {
-            background: #26d351;
-            color: white;
-            box-shadow: 0 0 18px #79f999;
-        }
-
-        .track-info { color: white; text-shadow: 0 0 8px #84fca2; }
-        .volume-slider { accent-color: #79f999; }
-
-        .profile-frame {
-            border: 3px solid #b4fec7;
-            box-shadow: 0 0 18px #33ea61, 0 0 38px rgba(38, 211, 81, .5);
-        }
-
-        .gif-item {
-            background: linear-gradient(145deg, rgba(17, 69, 30, .95), rgba(8, 32, 14, .95));
-            border: 1px solid rgba(132, 252, 162, .45);
-            border-radius: 12px;
-            box-shadow: 0 0 10px rgba(51, 234, 97, .15);
-            overflow: hidden;
-        }
-
-        .gif-item:hover {
-            border-color: #79f999;
-            box-shadow: 0 0 15px #33ea61, 0 0 30px rgba(121, 249, 153, .4);
-            transform: translateY(-6px);
-        }
-
-        .gif-item img { border-radius: 8px; }
-
-        .info-box {
-            background: linear-gradient(145deg, rgba(25, 94, 42, .65), rgba(10, 39, 17, .9));
-            border: 1px solid rgba(132, 252, 162, .5);
-            border-radius: 14px;
-            box-shadow: 0 0 12px rgba(51, 234, 97, .2);
-        }
-
-        .info-box:hover {
-            background: rgba(33, 138, 59, .65);
-            box-shadow: 0 0 18px #33ea61, 0 0 30px rgba(121, 249, 153, .3);
-        }
-
-        .info-box h3 {
-            color: #d5ffe0;
-            border-bottom-color: #26d351;
-            text-shadow: 0 0 8px #33ea61;
-        }
-
-        .neon-footer-text {
-            background: linear-gradient(270deg, #fff, #84fca2, #79f999, #fff);
-            background-size: 400% 400%;
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            filter: drop-shadow(0 0 8px #55f77e);
-        }
-
-        #custom-alert {
-            background: rgba(8, 40, 16, .97);
-            border: 2px solid #84fca2;
-            box-shadow: 0 0 25px #33ea61;
-            border-radius: 16px;
-        }
-
-        @media (max-width: 600px) {
-            #intro-screen h1 { font-size: 2.5em !important; text-align: center; }
-            #btn-entrar { width: 115px; height: 115px; }
-            .profile-frame { width: 150px; height: 150px; }
-            .wrs-music-player { flex-wrap: wrap; border-radius: 16px; justify-content: center; }
-            .track-info { min-width: 100%; text-align: center; }
-            .container-letreiro-wrs { height: 75px; }
-            .texto-letreiro-wrapper span { font-size: 1.6em; }
-        }
-
-        /* ===== NEW: IMAGE AND GIF LIGHTBOX ===== */
-        .gif-item img {
-            cursor: zoom-in;
-        }
-
-        #gallery-lightbox {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 99999;
-            background: rgba(0, 0, 0, 0.90);
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            padding: 20px;
-            box-sizing: border-box;
-            cursor: zoom-out;
-            backdrop-filter: blur(6px);
-        }
-
-        #gallery-lightbox.open {
-            display: flex;
-        }
-
-        #gallery-lightbox img {
-            display: block;
-            max-width: 90vw;
-            max-height: 80vh;
-            width: auto;
-            height: auto;
-            object-fit: contain;
-            border: 2px solid #84fca2;
-            border-radius: 15px;
-            box-shadow:
-                0 0 20px #33ea61,
-                0 0 50px rgba(51, 234, 97, 0.4);
-            cursor: default;
-            animation: previewZoom 0.25s ease;
-        }
-
-        @keyframes previewZoom {
-            from {
-                opacity: 0;
-                transform: scale(0.8);
+<body oncontextmenu="return showAlert(event)">
+
+    <div id="custom-alert">Copyright - Access Denied</div>
+
+    <div class="background-animation">
+        <div class="big-star" style="width: 6px; height: 6px; top: 10%; left: 15%;"></div>
+        <div class="big-star" style="width: 8px; height: 8px; top: 40%; left: 85%; animation-delay: 1s;"></div>
+        <div class="big-star" style="width: 10px; height: 10px; top: 80%; left: 50%; animation-delay: 0.5s;"></div>
+        <div class="floating-light" style="width: 50px; height: 50px; left: 10%; background: #00ff40; animation-delay: 0s;"></div>
+        <div class="floating-light" style="width: 60px; height: 60px; left: 45%; background: #00ff40; animation-delay: 8s;"></div>
+    </div>
+
+    <div id="intro-screen">
+        <h1 class="gradient-text-anim" style="font-size: 4em;">GIF Gallery</h1>
+        <button class="gradient-btn-anim" id="btn-entrar">Enter</button>
+    </div>
+
+    <div id="gallery-screen">
+        <div class="profile-frame"><img src="https://i.imgur.com/Yj9azqL.png"></div>
+        <h2 class="gradient-text-anim" style="font-size: 2.5em;">GALLERY</h2>
+
+        <div class="nav-buttons">
+            <button class="gradient-btn-anim" id="btn-home">Home</button>
+            <button class="gradient-btn-anim" id="btn-gifs">Gifs</button>
+            <button class="gradient-btn-anim" id="btn-pcback">Pcback Gif</button>
+            <button class="gradient-btn-anim" id="btn-pstyle">Pstyle Gif</button>
+            <button class="gradient-btn-anim" id="btn-pcback-est">Pcback Static</button>
+            <button class="gradient-btn-anim" id="btn-pstyle-est">Pstyle Static</button>
+        </div>
+
+        <div id="section-home" class="content-section active">
+            <div class="wrs-music-player">
+                <div class="player-controls">
+                    <button class="play-btn" id="music-prev">«</button>
+                    <button class="play-btn" id="music-play-pause">▶</button>
+                    <button class="play-btn" id="music-next">»</button>
+                </div>
+                <div class="track-info" id="music-track-name">Loading...</div>
+                <div class="volume-container">
+                    <span style="color: #00330d;">🔊</span>
+                    <input type="range" class="volume-slider" id="music-volume" min="0" max="1" step="0.1" value="0.5">
+                </div>
+                <audio id="audio-element"></audio>
+            </div>
+
+            <div class="container-letreiro-wrs">
+                <div class="texto-letreiro-wrapper">
+                    <span>Gifs / Pcback Gif / Pstyle Gif / Static / Custom Design</span>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                <div class="info-box"><h3>About Me</h3><p>Welcome to my personal GIF gallery.</p></div>
+                <div class="info-box"><h3>Gifs</h3><p>look at a model and send it to me so I can start making it.</p></div>
+                <div class="info-box"><h3>Xat.com</h3><p>The best gifs from xat.com are here, get yours now.</p></div>
+            </div>
+        </div>
+
+        <div id="section-gifs" class="content-section">
+            <div class="animated-bar"><span>Model Afterefects 350 XATS </span></div>
+            <div class="gif-grid grid-compact">
+                <div class="gif-item"><img src="https://imgur.com/5HxfNaB.gif"><span>After 1</span></div>
+                <div class="gif-item"><img src="https://imgur.com/FILAVQP.gif"><span>After 2</span></div>
+                <div class="gif-item"><img src="https://imgur.com/5IoR515.gif"><span>After 3</span></div>
+                <div class="gif-item"><img src="https://imgur.com/KUQ1WsX.gif"><span>After 4</span></div>
+                <div class="gif-item"><img src="https://imgur.com/ZuaO9n5.gif"><span>After 5</span></div>
+            </div>
+
+            <div class="animated-bar"><span>Model Blufftitler 300 XATS </span></div>
+            <div class="gif-grid grid-compact">
+                <div class="gif-item"><img src="https://i.imgur.com/aV63fjn.gif"><span>After 1</span></div>
+                <div class="gif-item"><img src="https://imgur.com/FILAVQP.gif"><span>After 2</span></div>
+                <div class="gif-item"><img src="https://imgur.com/5IoR515.gif"><span>After 3</span></div>
+                <div class="gif-item"><img src="https://imgur.com/KUQ1WsX.gif"><span>After 4</span></div>
+                <div class="gif-item"><img src="https://imgur.com/ZuaO9n5.gif"><span>After 5</span></div>
+            </div>
+
+            <div class="animated-bar"><span>Model Canva 250 XATS </span></div>
+            <div class="gif-grid grid-compact">
+                <div class="gif-item"><img src="https://i.imgur.com/MxeKAfQ.gif"><span>After 1</span></div>
+                <div class="gif-item"><img src="https://imgur.com/FILAVQP.gif"><span>After 2</span></div>
+                <div class="gif-item"><img src="https://imgur.com/5IoR515.gif"><span>After 3</span></div>
+                <div class="gif-item"><img src="https://imgur.com/KUQ1WsX.gif"><span>After 4</span></div>
+                <div class="gif-item"><img src="https://imgur.com/ZuaO9n5.gif"><span>After 5</span></div>
+            </div>
+
+            <div class="animated-bar"><span>Model Photoscape - 250 XATS </span></div>
+            <div class="gif-grid grid-compact">
+                <div class="gif-item"><img src="https://imgur.com/5HxfNaB.gif"><span>After 1</span></div>
+                <div class="gif-item"><img src="https://imgur.com/FILAVQP.gif"><span>After 2</span></div>
+                <div class="gif-item"><img src="https://imgur.com/5IoR515.gif"><span>After 3</span></div>
+                <div class="gif-item"><img src="https://imgur.com/KUQ1WsX.gif"><span>After 4</span></div>
+                <div class="gif-item"><img src="https://imgur.com/ZuaO9n5.gif"><span>After 5</span></div>
+            </div>
+
+            <div class="animated-bar"><span>Model Santa - 300 XATS </span></div>
+            <div class="gif-grid grid-compact">
+                <div class="gif-item"><img src="https://imgur.com/5HxfNaB.gif"><span>After 1</span></div>
+                <div class="gif-item"><img src="https://imgur.com/FILAVQP.gif"><span>After 2</span></div>
+                <div class="gif-item"><img src="https://imgur.com/5IoR515.gif"><span>After 3</span></div>
+                <div class="gif-item"><img src="https://imgur.com/KUQ1WsX.gif"><span>After 4</span></div>
+                <div class="gif-item"><img src="https://imgur.com/ZuaO9n5.gif"><span>After 5</span></div>
+            </div>
+        </div>
+
+        <div id="section-pcback" class="content-section">
+            <div class="animated-bar"><span>Pcback Gifs 450 XATS </span></div>
+            <div class="gif-grid grid-normal">
+                <div class="gif-item"><img src="LINK HERE"><span>Pcback 1</span></div>
+                <div class="gif-item"><img src="LINK HERE"><span>Pcback 2</span></div>
+                <div class="gif-item"><img src="LINK HERE"><span>Pcback 3</span></div>
+            </div>
+        </div>
+
+        <div id="section-pstyle" class="content-section">
+            <div class="animated-bar"><span>Pstyle GIFs 350 XATS</span></div>
+            <div class="gif-grid grid-normal">
+                <div class="gif-item"><img src="LINK HERE"><span>Pstyle 1</span></div>
+                <div class="gif-item"><img src="LINK HERE"><span>Pstyle 2</span></div>
+                <div class="gif-item"><img src="LINK HERE"><span>Pstyle 3</span></div>
+                <div class="gif-item"><img src="LINK HERE"><span>Pstyle 4</span></div>
+                <div class="gif-item"><img src="LINK HERE"><span>Pstyle 5</span></div>
+            </div>
+        </div>
+
+        <div id="section-pcback-est" class="content-section">
+            <div class="animated-bar"><span>Pcback Static 300 XATS </span></div>
+            <div class="gif-grid grid-normal">
+                <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png"><span>Pcback 1</span></div>
+                <div class="gif-item"><img src="LINK HERE"><span>Pcback 2</span></div>
+                <div class="gif-item"><img src="LINK HERE"><span>Pcback 3</span></div>
+                <div class="gif-item"><img src="LINK HERE"><span>Pcback 4</span></div>
+                <div class="gif-item"><img src="LINK HERE"><span>Pcback 5</span></div>
+                <div class="gif-item"><img src="LINK HERE"><span>Pcback 6</span></div>
+            </div>
+        </div>
+
+        <div id="section-pstyle-est" class="content-section">
+            <div class="animated-bar"><span>Pstyle Static 250 XATS </span></div>
+            <div class="gif-grid grid-normal">
+                <div class="gif-item"><img src="LINK HERE"><span>Pstyle 1</span></div>
+                <div class="gif-item"><img src="LINK HERE"><span>Pstyle 2</span></div>
+                <div class="gif-item"><img src="LINK HERE"><span>Pstyle 3</span></div>
+                <div class="gif-item"><img src="LINK HERE"><span>Pstyle 4</span></div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="neon-footer-text">Exclusive Gallery 2026 By:<a href="https://xat.me/TommyShelby" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: underline; cursor: pointer;">Tommy (1533393338)</a></div>
+        </footer>
+    </div>
+
+    <!-- NEW: IMAGE AND GIF LIGHTBOX -->
+    <div id="gallery-lightbox" role="dialog" aria-modal="true" aria-label="Gallery preview">
+        <button id="lightbox-close" aria-label="Close preview">
+            &times;
+        </button>
+
+        <img id="lightbox-image" alt="Gallery preview">
+
+        <div id="lightbox-caption"></div>
+    </div>
+
+    <script>
+        // PLAYER AND PLAYLIST CONFIGURATION
+        const playlist = [
+            {
+                name: "Dani Mocanu - Caracter de Leu Official Video",
+                url: "https://www.dropbox.com/scl/fi/ich6ejr0m6spji0hliv96/Dani-Mocanu-Caracter-de-Leu-Official-Video.mp3?rlkey=2b2nuyz78olkzb9w7t5vq47ru&st=2ldonj76&raw=1"
+            },
+            {
+                name: "Dani Mocanu - Info de la Napoli Official Video",
+                url: "https://www.dropbox.com/scl/fi/urk4vbuqc9u9aidbdisjm/Dani-Mocanu-Info-de-la-Napoli-Official-Video.mp3?rlkey=lvie3nxj3z8cuy92nv0owiv81&st=2ldonj76&raw=1"
             }
-            to {
-                opacity: 1;
-                transform: scale(1);
+        ];
+
+        let currentTrack = 0;
+        const audio = document.getElementById('audio-element');
+        const playPauseBtn = document.getElementById('music-play-pause');
+        const trackName = document.getElementById('music-track-name');
+
+        function loadTrack(index) {
+            audio.src = playlist[index].url;
+            trackName.innerText = playlist[index].name;
+        }
+
+        playPauseBtn.onclick = () => {
+            if (audio.paused) {
+                audio.play();
+                playPauseBtn.innerText = "||";
+            } else {
+                audio.pause();
+                playPauseBtn.innerText = "▶";
+            }
+        };
+
+        document.getElementById('music-next').onclick = () => {
+            currentTrack = (currentTrack + 1) % playlist.length;
+            loadTrack(currentTrack);
+            audio.play();
+            playPauseBtn.innerText = "||";
+        };
+
+        document.getElementById('music-prev').onclick = () => {
+            currentTrack = (currentTrack - 1 + playlist.length) % playlist.length;
+            loadTrack(currentTrack);
+            audio.play();
+            playPauseBtn.innerText = "||";
+        };
+
+        document.getElementById('music-volume').oninput = (e) => audio.volume = e.target.value;
+
+        loadTrack(currentTrack);
+
+        function showAlert(e) {
+            if (e) e.preventDefault();
+            const alertBox = document.getElementById('custom-alert');
+            alertBox.style.display = 'block';
+            setTimeout(() => { alertBox.style.display = 'none'; }, 2000);
+            return false;
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && (e.keyCode === 85 || e.keyCode === 83 || e.keyCode === 65)) {
+                showAlert(e);
+            }
+            if (e.keyCode === 123 || (e.ctrlKey && e.shiftKey && e.keyCode === 73)) {
+                showAlert(e);
+            }
+        });
+
+        const intro = document.getElementById('intro-screen');
+        const gallery = document.getElementById('gallery-screen');
+        const sections = document.querySelectorAll('.content-section');
+
+        document.getElementById('btn-entrar').onclick = () => {
+            // Start music directly on user click
+            audio.play().then(() => {
+                playPauseBtn.innerText = "||";
+            }).catch(err => {
+                console.log("Could not start music:", err);
+            });
+
+            intro.style.opacity = '0';
+
+            setTimeout(() => {
+                intro.style.display = 'none';
+                gallery.classList.add('active');
+                updateMarqueeProperties();
+            }, 1000);
+        };
+
+        function show(id) {
+            sections.forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(id);
+            if(target) target.classList.add('active');
+            updateMarqueeProperties();
+        }
+
+        document.getElementById('btn-home').onclick = () => show('section-home');
+        document.getElementById('btn-gifs').onclick = () => show('section-gifs');
+        document.getElementById('btn-pcback').onclick = () => show('section-pcback');
+        document.getElementById('btn-pstyle').onclick = () => show('section-pstyle');
+        document.getElementById('btn-pcback-est').onclick = () => show('section-pcback-est');
+        document.getElementById('btn-pstyle-est').onclick = () => show('section-pstyle-est');
+
+        function updateMarqueeProperties() {
+            const spans = document.querySelectorAll('.animated-bar span, .texto-letreiro-wrapper span');
+            spans.forEach(span => {
+                const parentBar = span.parentElement;
+                const barWidth = parentBar.offsetWidth;
+                const textWidth = span.offsetWidth;
+                span.style.setProperty('--marquee-start', barWidth + 'px');
+                span.style.setProperty('--marquee-end', '-' + textWidth + 'px');
+            });
+        }
+
+        window.addEventListener('resize', updateMarqueeProperties);
+
+        // ===== NEW: IMAGE AND GIF LIGHTBOX =====
+        const lightbox = document.getElementById('gallery-lightbox');
+        const lightboxImage = document.getElementById('lightbox-image');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+        const lightboxClose = document.getElementById('lightbox-close');
+
+        let lastFocusedElement = null;
+
+        // OPEN IMAGE OR GIF
+        document.querySelectorAll('.gif-item img').forEach(img => {
+            img.setAttribute('tabindex', '0');
+            img.setAttribute('role', 'button');
+
+            const label = img.closest('.gif-item').querySelector('span');
+
+            img.setAttribute(
+                'aria-label',
+                'Open preview: ' + (label ? label.textContent : 'Model')
+            );
+
+            function openPreview() {
+                const source = img.getAttribute('src');
+
+                if (!source || source === 'LINK HERE') return;
+
+                lastFocusedElement = img;
+
+                lightboxImage.src = img.src;
+                lightboxCaption.textContent = label ? label.textContent : '';
+
+                lightbox.classList.add('open');
+                lightboxClose.focus();
+            }
+
+            img.addEventListener('click', openPreview);
+
+            img.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openPreview();
+                }
+            });
+        });
+
+        // CLOSE PREVIEW
+        function closeLightbox() {
+            if (!lightbox.classList.contains('open')) return;
+
+            lightbox.classList.remove('open');
+            lightboxImage.removeAttribute('src');
+            lightboxCaption.textContent = '';
+
+            if (lastFocusedElement) {
+                lastFocusedElement.focus();
             }
         }
 
-        #lightbox-close {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            border: 2px solid #84fca2;
-            background: #0b2b13;
-            color: white;
-            font-size: 26px;
-            cursor: pointer;
-            box-shadow: 0 0 15px #33ea61;
-        }
+        // CLOSE WHEN CLICKING OUTSIDE THE IMAGE
+        lightbox.addEventListener('click', function(e) {
+            if (e.target === lightbox) {
+                closeLightbox();
+            }
+        });
 
-        #lightbox-close:hover {
-            background: #26d351;
-        }
+        // CLOSE WITH X BUTTON
+        lightboxClose.addEventListener('click', closeLightbox);
 
-        #lightbox-caption {
-            color: white;
-            font-size: 18px;
-            font-weight: bold;
-            margin-top: 15px;
-            text-align: center;
-            text-shadow: 0 0 10px #33ea61;
-        }
-    </style>
-</head>
+        // CLOSE WITH ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeLightbox();
+            }
+        });
+    </script>
+</body>
+</html>
