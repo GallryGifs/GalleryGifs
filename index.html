@@ -3,10 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#051008">
 <title>My GIF Gallery</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#051008;color:#fff;user-select:none}
+html,body{margin:0;padding:0;width:100%;min-height:100%;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#051008;color:#fff;user-select:none}
+body{overflow-x:hidden}
 .background-animation{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 18% 22%,rgba(51,234,97,.38),transparent 42%),radial-gradient(ellipse at 82% 78%,rgba(38,211,81,.25),transparent 44%),radial-gradient(ellipse at 50% 50%,#0b2c13 0%,#091e0e 55%,#051008 100%)}
 .big-star{position:absolute;background:#d0fedc;border-radius:50%;filter:blur(1px);box-shadow:0 0 12px #79f999,0 0 28px #55f77e;opacity:0;animation:bigStarBlink 4s infinite ease-in-out}
 @keyframes bigStarBlink{0%,100%{opacity:0;transform:scale(.5)}50%{opacity:.8;transform:scale(1.2)}}
@@ -19,9 +21,9 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;font-family:
 .gradient-btn-anim{background:linear-gradient(135deg,#33ea61,#26d351,#22ce4d);background-size:300% 300%;color:#fff;border:1px solid #d5ffe0;border-radius:12px;padding:10px 20px;font-size:1em;font-weight:bold;cursor:pointer;box-shadow:0 0 12px rgba(51,234,97,.5);animation:gradientMove 6s ease infinite;transition:.3s}
 .gradient-btn-anim:hover{box-shadow:0 0 15px #84fca2,0 0 35px #33ea61;transform:translateY(-3px) scale(1.04)}
 #btn-entrar{width:130px;height:130px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;font-size:1.2em;animation:gradientMove 5s ease infinite,floating 3s ease-in-out infinite;border:2px solid #d5ffe0;background:radial-gradient(circle,#26d351,#21a843);box-shadow:0 0 20px #55f77e,0 0 55px rgba(38,211,81,.6)}
-#intro-screen{display:flex;flex-direction:column;justify-content:center;align-items:center;width:100%;height:100%;position:absolute;z-index:2;transition:opacity 1s;background:transparent}
+#intro-screen{display:flex;flex-direction:column;justify-content:center;align-items:center;width:100%;min-height:100vh;position:relative;z-index:2;transition:opacity 1s;background:transparent}
 #intro-screen h1{text-shadow:0 0 18px rgba(132,252,162,.65)}
-#gallery-screen{display:none;opacity:0;width:100%;height:100%;position:absolute;z-index:2;overflow-y:auto;padding:20px;transition:opacity 1s;background:linear-gradient(180deg,rgba(5,16,8,.12),rgba(5,16,8,.28));text-align:center}
+#gallery-screen{display:none;opacity:0;width:100%;min-height:100vh;position:relative;z-index:2;overflow-y:auto;padding:20px;transition:opacity 1s;background:linear-gradient(180deg,rgba(5,16,8,.12),rgba(5,16,8,.28));text-align:center}
 #gallery-screen.active{display:block;opacity:1}
 .profile-frame{width:200px;height:200px;border-radius:50%;border:3px solid #b4fec7;margin:10px auto;overflow:hidden;box-shadow:0 0 18px #33ea61,0 0 38px rgba(38,211,81,.5);animation:floating 4s ease-in-out infinite}
 .profile-frame img{width:100%;height:100%;object-fit:cover}
@@ -52,6 +54,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;font-family:
 .info-box h3{border-bottom:1px solid #26d351;color:#d5ffe0;text-shadow:0 0 8px #33ea61;margin-top:0}
 footer{margin-top:40px;padding:15px 0;text-align:center;width:100%}
 .neon-footer-text{font-size:.9em;text-transform:uppercase;letter-spacing:1.5px;background:linear-gradient(270deg,#fff,#84fca2,#79f999,#fff);background-size:400% 400%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gradientMove 5s ease infinite;filter:drop-shadow(0 0 8px #55f77e);opacity:.8}
+.neon-footer-text a{color:#d5ffe0!important}
 #custom-alert{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(8,40,16,.97);border:2px solid #84fca2;color:#fff;padding:20px 40px;border-radius:16px;z-index:100000;box-shadow:0 0 25px #33ea61;text-align:center;font-weight:bold;font-size:1.2em;pointer-events:none}
 #gif-lightbox{display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.92);backdrop-filter:blur(8px);justify-content:center;align-items:center;padding:20px;cursor:zoom-out}
 #gif-lightbox.active{display:flex;animation:lightboxFade .3s ease}
@@ -64,182 +67,230 @@ footer{margin-top:40px;padding:15px 0;text-align:center;width:100%}
 <body oncontextmenu="return showAlert(event)">
 <div id="custom-alert">Copyright - Access Denied</div>
 <div class="background-animation">
-    <div class="big-star" style="width:6px;height:6px;top:10%;left:15%"></div>
-    <div class="big-star" style="width:8px;height:8px;top:40%;left:85%;animation-delay:1s"></div>
-    <div class="big-star" style="width:10px;height:10px;top:80%;left:50%;animation-delay:.5s"></div>
-    <div class="floating-light" style="width:50px;height:50px;left:10%;animation-delay:0s"></div>
-    <div class="floating-light" style="width:60px;height:60px;left:45%;animation-delay:8s"></div>
+  <div class="big-star" style="width:6px;height:6px;top:10%;left:15%"></div>
+  <div class="big-star" style="width:8px;height:8px;top:40%;left:85%;animation-delay:1s"></div>
+  <div class="big-star" style="width:10px;height:10px;top:80%;left:50%;animation-delay:.5s"></div>
+  <div class="floating-light" style="width:50px;height:50px;left:10%;animation-delay:0s"></div>
+  <div class="floating-light" style="width:60px;height:60px;left:45%;animation-delay:8s"></div>
 </div>
+
 <div id="intro-screen">
-    <h1 class="gradient-text-anim" style="font-size:4em">GIF Gallery</h1>
-    <button class="gradient-btn-anim" id="btn-entrar">Enter</button>
+  <h1 class="gradient-text-anim" style="font-size:4em">GIF Gallery</h1>
+  <button class="gradient-btn-anim" id="btn-entrar">Enter</button>
 </div>
+
 <div id="gallery-screen">
-    <div class="profile-frame"><img src="https://i.imgur.com/Yj9azqL.png" alt="Profile"></div>
-    <h2 class="gradient-text-anim" style="font-size:2.5em">GALLERY</h2>
-    <div class="nav-buttons">
-        <button class="gradient-btn-anim" id="btn-home">Home</button>
-        <button class="gradient-btn-anim" id="btn-gifs">Gifs</button>
-        <button class="gradient-btn-anim" id="btn-pcback">Pcback Gif</button>
-        <button class="gradient-btn-anim" id="btn-pstyle">Pstyle Gif</button>
-        <button class="gradient-btn-anim" id="btn-pcback-est">Pcback Static</button>
-        <button class="gradient-btn-anim" id="btn-pstyle-est">Pstyle Static</button>
+  <div class="profile-frame"><img src="https://i.imgur.com/Yj9azqL.png" alt="Profile"></div>
+  <h2 class="gradient-text-anim" style="font-size:2.5em">GALLERY</h2>
+  <div class="nav-buttons">
+    <button class="gradient-btn-anim" id="btn-home">Home</button>
+    <button class="gradient-btn-anim" id="btn-gifs">Gifs</button>
+    <button class="gradient-btn-anim" id="btn-pcback">Pcback Gif</button>
+    <button class="gradient-btn-anim" id="btn-pstyle">Pstyle Gif</button>
+    <button class="gradient-btn-anim" id="btn-pcback-est">Pcback Static</button>
+    <button class="gradient-btn-anim" id="btn-pstyle-est">Pstyle Static</button>
+  </div>
+
+  <div id="section-home" class="content-section active">
+    <div class="wrs-music-player">
+      <div class="player-controls">
+        <button class="play-btn" id="music-prev" aria-label="Previous track">«</button>
+        <button class="play-btn" id="music-play-pause" aria-label="Play or pause">▶</button>
+        <button class="play-btn" id="music-next" aria-label="Next track">»</button>
+      </div>
+      <div class="track-info" id="music-track-name">Loading...</div>
+      <div class="volume-container"><span>🔊</span><input type="range" class="volume-slider" id="music-volume" min="0" max="1" step="0.1" value="0.5"></div>
+      <audio id="audio-element" preload="none"></audio>
     </div>
-    <div id="section-home" class="content-section active">
-        <div class="wrs-music-player">
-            <div class="player-controls">
-                <button class="play-btn" id="music-prev">«</button>
-                <button class="play-btn" id="music-play-pause">▶</button>
-                <button class="play-btn" id="music-next">»</button>
-            </div>
-            <div class="track-info" id="music-track-name">Loading...</div>
-            <div class="volume-container"><span>🔊</span><input type="range" class="volume-slider" id="music-volume" min="0" max="1" step="0.1" value="0.5"></div>
-            <audio id="audio-element"></audio>
-        </div>
-        <div class="container-letreiro-wrs"><div class="texto-letreiro-wrapper"><span>Gifs / Pcback Gif / Pstyle Gif / Static / Custom Design</span></div></div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px">
-            <div class="info-box"><h3>About Me</h3><p>Welcome to my personal GIF gallery.</p></div>
-            <div class="info-box"><h3>Gifs</h3><p>Look at a model and send it to me so I can start making it.</p></div>
-            <div class="info-box"><h3>Xat.com</h3><p>The best gifs from xat.com are here, get yours now.</p></div>
-        </div>
+    <div class="container-letreiro-wrs"><div class="texto-letreiro-wrapper"><span>Gifs / Pcback Gif / Pstyle Gif / Static / Custom Design</span></div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px">
+      <div class="info-box"><h3>About Me</h3><p>Welcome to my personal GIF gallery.</p></div>
+      <div class="info-box"><h3>Gifs</h3><p>Look at a model and send it to me so I can start making it.</p></div>
+      <div class="info-box"><h3>Xat.com</h3><p>The best gifs from xat.com are here, get yours now.</p></div>
     </div>
-    <div id="section-gifs" class="content-section">
-        <div class="animated-bar"><span>Model Afterefects Sensational 350 XATS</span></div>
-        <div class="gif-grid grid-compact">
-            <div class="gif-item"><img src="https://i.postimg.cc/X76WVYDx/anigif.gif" alt="After 1"><span>After 1</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/rFkBBYDX/anigif.gif" alt="After 2"><span>After 2</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/k5zZfT0B/anigif.gif" alt="After 3"><span>After 3</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/15BjLRxV/anigif.gif" alt="After 4"><span>After 4</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/3xWnVgCP/anigif.gif" alt="After 5"><span>After 5</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/rFV2zWmZ/anigif.gif" alt="After 6"><span>After 6</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/CLSn1vbF/anigif.gif" alt="After 7"><span>After 7</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/MHDTVSV3/anigif.gif" alt="After 8"><span>After 8</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/brzYzBWF/anigif.gif" alt="After 9"><span>After 9</span></div>
-        </div>
-        <div class="animated-bar"><span>Model exclu  350 XATS</span></div>
-        <div class="gif-grid grid-compact">
-            <div class="gif-item"><img src="https://i.postimg.cc/NFjhC9Kv/anigif.gif" alt="After 1"><span>After 1</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/QCGmVRrf/anigif.gif" alt="After 2"><span>After 2</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/wM6TkjX0/anigif.gif" alt="After 8"><span>After 8</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/VNDj2wc5/anigif.gif" alt="After 16"><span>After 16</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/DzkXDzDc/anigif.gif" alt="After 17"><span>After 17</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/tTgCmQXT/anigif.gif" alt="After 18"><span>After 18</span></div>
-             <div class="gif-item"><img src="https://i.postimg.cc/HngHDqm2/anigif.giff" alt="After 19"><span>After 19</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/FH78r0m9/anigif.gif" alt="After 20"><span>After 20</span></div>
-             <div class="gif-item"><img src="https://i.postimg.cc/W3j5kZRd/anigif.gif" alt="After 21"><span>After 21</span></div
-          
-        </div>
-        <div class="animated-bar"><span>Model after 350 XATS</span></div>
-        <div class="gif-grid grid-compact">
-            <div class="gif-item"><img src="https://i.postimg.cc/4dqvfTxx/anigif.gif" alt="After 64"><span>After 64</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/Mp5ycBp1/anigif.gif" alt="After 86"><span>After 86</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/c13wR2J4/anigif.gif" alt="After 97"><span>After 97</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/tRFnZ6rd/anigif.gif" alt="After 100"><span>After 100</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/Z5zx1ZCf/anigif.gif" alt="After 132"><span>After 132</span></div>
-             <div class="gif-item"><img src="https://i.postimg.cc/901dq2zG/anigif.gif" alt="After 412"><span>After 412</span></div>
-             <div class="gif-item"><img src="https://i.postimg.cc/mgdTp5Ff/anigif.gif" alt="After 413"><span>After 413</span></div>
-        </div>
-        <div class="animated-bar"><span>Model Photoscape - 250 XATS</span></div>
-        <div class="gif-grid grid-compact">
-            <div class="gif-item"><img src="https://i.imgur.com/5HxfNaB.gif" alt="After 1"><span>After 1</span></div>
-            <div class="gif-item"><img src="https://i.imgur.com/FILAVQP.gif" alt="After 2"><span>After 2</span></div>
-            <div class="gif-item"><img src="https://i.imgur.com/5IoR515.gif" alt="After 3"><span>After 3</span></div>
-            <div class="gif-item"><img src="https://i.imgur.com/KUQ1WsX.gif" alt="After 4"><span>After 4</span></div>
-            <div class="gif-item"><img src="https://i.imgur.com/ZuaO9n5.gif" alt="After 5"><span>After 5</span></div>
-        </div>
-        <div class="animated-bar"><span>Model Santa - 350 XATS</span></div>
-        <div class="gif-grid grid-compact">
-            <div class="gif-item"><img src="https://i.postimg.cc/gk1bz0wX/anigif.gif" alt="Exclu 9 1"><span>After 9</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/509y8WhR/anigif.gif" alt="After 10"><span>After 10</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/fRxRFbZP/anigif.gif" alt="After 11"><span>After 11</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/fbzDrj8m/anigif.gif" alt="After 12"><span>After 12</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/P5Kp5MFP/anigif.gif" alt="After 13"><span>After 13</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/pdcYSvDk/anigif.gif" alt="After 14"><span>After 14</span></div>
-            <div class="gif-item"><img src="https://i.postimg.cc/sxtPKJCN/anigif.gif" alt="After 15"><span>After 15</span></div>
-    
-        </div
+  </div>
+
+  <div id="section-gifs" class="content-section">
+    <div class="animated-bar"><span>Model Afterefects Sensational 350 XATS</span></div>
+    <div class="gif-grid grid-compact">
+      <div class="gif-item"><img src="https://i.postimg.cc/X76WVYDx/anigif.gif" alt="After 1"><span>After 1</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/rFkBBYDX/anigif.gif" alt="After 2"><span>After 2</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/k5zZfT0B/anigif.gif" alt="After 3"><span>After 3</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/15BjLRxV/anigif.gif" alt="After 4"><span>After 4</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/3xWnVgCP/anigif.gif" alt="After 5"><span>After 5</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/rFV2zWmZ/anigif.gif" alt="After 6"><span>After 6</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/CLSn1vbF/anigif.gif" alt="After 7"><span>After 7</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/MHDTVSV3/anigif.gif" alt="After 8"><span>After 8</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/brzYzBWF/anigif.gif" alt="After 9"><span>After 9</span></div>
     </div>
-    <div id="section-pcback" class="content-section">
-        <div class="animated-bar"><span>Pcback Gifs 450 XATS</span></div>
-        <div class="gif-grid grid-normal">
-            <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pcback 1"><span>Pcback 1</span></div>
-            <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pcback 2"><span>Pcback 2</span></div>
-            <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pcback 3"><span>Pcback 3</span></div>
-        </div>
+    <div class="animated-bar"><span>Model exclu 350 XATS</span></div>
+    <div class="gif-grid grid-compact">
+      <div class="gif-item"><img src="https://i.postimg.cc/NFjhC9Kv/anigif.gif" alt="After 1"><span>After 1</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/QCGmVRrf/anigif.gif" alt="After 2"><span>After 2</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/wM6TkjX0/anigif.gif" alt="After 8"><span>After 8</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/VNDj2wc5/anigif.gif" alt="After 16"><span>After 16</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/DzkXDzDc/anigif.gif" alt="After 17"><span>After 17</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/tTgCmQXT/anigif.gif" alt="After 18"><span>After 18</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/HngHDqm2/anigif.giff" alt="After 19"><span>After 19</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/FH78r0m9/anigif.gif" alt="After 20"><span>After 20</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/W3j5kZRd/anigif.gif" alt="After 21"><span>After 21</span></div>
     </div>
-    <div id="section-pstyle" class="content-section">
-        <div class="animated-bar"><span>Pstyle GIFs 350 XATS</span></div>
-        <div class="gif-grid grid-normal">
-            <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pstyle 1"><span>Pstyle 1</span></div>
-            <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pstyle 2"><span>Pstyle 2</span></div>
-            <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pstyle 3"><span>Pstyle 3</span></div>
-            <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pstyle 4"><span>Pstyle 4</span></div>
-            <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pstyle 5"><span>Pstyle 5</span></div>
-        </div>
+    <div class="animated-bar"><span>Model after 350 XATS</span></div>
+    <div class="gif-grid grid-compact">
+      <div class="gif-item"><img src="https://i.postimg.cc/4dqvfTxx/anigif.gif" alt="After 64"><span>After 64</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/Mp5ycBp1/anigif.gif" alt="After 86"><span>After 86</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/c13wR2J4/anigif.gif" alt="After 97"><span>After 97</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/tRFnZ6rd/anigif.gif" alt="After 100"><span>After 100</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/Z5zx1ZCf/anigif.gif" alt="After 132"><span>After 132</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/901dq2zG/anigif.gif" alt="After 412"><span>After 412</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/mgdTp5Ff/anigif.gif" alt="After 413"><span>After 413</span></div>
     </div>
-    <div id="section-pcback-est" class="content-section">
-        <div class="animated-bar"><span>Pcback Static 300 XATS</span></div>
-        <div class="gif-grid grid-normal">
-            <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pcback 1"><span>Pcback 1</span></div>
-            <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pcback 2"><span>Pcback 2</span></div>
-            <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pcback 3"><span>Pcback 3</span></div>
-            <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pcback 4"><span>Pcback 4</span></div>
-            <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pcback 5"><span>Pcback 5</span></div>
-            <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pcback 6"><span>Pcback 6</span></div>
-        </div>
+    <div class="animated-bar"><span>Model Photoscape - 250 XATS</span></div>
+    <div class="gif-grid grid-compact">
+      <div class="gif-item"><img src="https://i.imgur.com/5HxfNaB.gif" alt="Photoscape 1"><span>After 1</span></div>
+      <div class="gif-item"><img src="https://i.imgur.com/FILAVQP.gif" alt="Photoscape 2"><span>After 2</span></div>
+      <div class="gif-item"><img src="https://i.imgur.com/5IoR515.gif" alt="Photoscape 3"><span>After 3</span></div>
+      <div class="gif-item"><img src="https://i.imgur.com/KUQ1WsX.gif" alt="Photoscape 4"><span>After 4</span></div>
+      <div class="gif-item"><img src="https://i.imgur.com/ZuaO9n5.gif" alt="Photoscape 5"><span>After 5</span></div>
     </div>
-    <div id="section-pstyle-est" class="content-section">
-        <div class="animated-bar"><span>Pstyle Static 250 XATS</span></div>
-        <div class="gif-grid grid-normal">
-            <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pstyle 1"><span>Pstyle 1</span></div>
-            <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pstyle 2"><span>Pstyle 2</span></div>
-            <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pstyle 3"><span>Pstyle 3</span></div>
-            <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pstyle 4"><span>Pstyle 4</span></div>
-        </div>
+    <div class="animated-bar"><span>Model Santa - 350 XATS</span></div>
+    <div class="gif-grid grid-compact">
+      <div class="gif-item"><img src="https://i.postimg.cc/gk1bz0wX/anigif.gif" alt="Santa 9"><span>After 9</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/509y8WhR/anigif.gif" alt="After 10"><span>After 10</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/fRxRFbZP/anigif.gif" alt="After 11"><span>After 11</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/fbzDrj8m/anigif.gif" alt="After 12"><span>After 12</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/P5Kp5MFP/anigif.gif" alt="After 13"><span>After 13</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/pdcYSvDk/anigif.gif" alt="After 14"><span>After 14</span></div>
+      <div class="gif-item"><img src="https://i.postimg.cc/sxtPKJCN/anigif.gif" alt="After 15"><span>After 15</span></div>
     </div>
-    <footer><div class="neon-footer-text">Exclusive Gallery 2026 By: <a href="https://xat.me/TommyShelby" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;cursor:pointer">Tommy (1533393338)</a></div></footer>
+  </div>
+
+  <div id="section-pcback" class="content-section">
+    <div class="animated-bar"><span>Pcback Gifs 450 XATS</span></div>
+    <div class="gif-grid grid-normal">
+      <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pcback 1"><span>Pcback 1</span></div>
+      <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pcback 2"><span>Pcback 2</span></div>
+      <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pcback 3"><span>Pcback 3</span></div>
+    </div>
+  </div>
+
+  <div id="section-pstyle" class="content-section">
+    <div class="animated-bar"><span>Pstyle GIFs 350 XATS</span></div>
+    <div class="gif-grid grid-normal">
+      <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pstyle 1"><span>Pstyle 1</span></div>
+      <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pstyle 2"><span>Pstyle 2</span></div>
+      <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pstyle 3"><span>Pstyle 3</span></div>
+      <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pstyle 4"><span>Pstyle 4</span></div>
+      <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pstyle 5"><span>Pstyle 5</span></div>
+    </div>
+  </div>
+
+  <div id="section-pcback-est" class="content-section">
+    <div class="animated-bar"><span>Pcback Static 300 XATS</span></div>
+    <div class="gif-grid grid-normal">
+      <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pcback 1"><span>Pcback 1</span></div>
+      <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pcback 2"><span>Pcback 2</span></div>
+      <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pcback 3"><span>Pcback 3</span></div>
+      <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pcback 4"><span>Pcback 4</span></div>
+      <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pcback 5"><span>Pcback 5</span></div>
+      <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pcback 6"><span>Pcback 6</span></div>
+    </div>
+  </div>
+
+  <div id="section-pstyle-est" class="content-section">
+    <div class="animated-bar"><span>Pstyle Static 250 XATS</span></div>
+    <div class="gif-grid grid-normal">
+      <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pstyle 1"><span>Pstyle 1</span></div>
+      <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pstyle 2"><span>Pstyle 2</span></div>
+      <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pstyle 3"><span>Pstyle 3</span></div>
+      <div class="gif-item"><img src="https://i.imgur.com/ojcJMIb.png" alt="Pstyle 4"><span>Pstyle 4</span></div>
+    </div>
+  </div>
+
+  <footer><div class="neon-footer-text">Exclusive Gallery 2026 By: <a href="https://xat.me/TommyShelby" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;cursor:pointer">Tommy (1533393338)</a></div></footer>
 </div>
-<div id="gif-lightbox" aria-label="Imagem ampliada">
-    <img id="lightbox-image" src="" alt="Imagem ampliada">
+
+<div id="gif-lightbox" aria-label="Imagem ampliada" role="dialog" aria-modal="true">
+  <img id="lightbox-image" src="" alt="Imagem ampliada">
 </div>
+
 <script>
 const playlist = [
-    { name: "Dani Mocanu - Caracter de Leu Official Video", url: "https://www.dropbox.com/scl/fi/ich6ejr0m6spji0hliv96/Dani-Mocanu-Caracter-de-Leu-Official-Video.mp3?rlkey=2b2nuyz78olkzb9w7t5vq47ru&st=2ldonj76&raw=1" },
-    { name: "Dani Mocanu - Info de la Napoli Official Video", url: "https://www.dropbox.com/scl/fi/urk4vbuqc9u9aidbdisjm/Dani-Mocanu-Info-de-la-Napoli-Official-Video.mp3?rlkey=lvie3nxj3z8cuy92nv0owiv81&st=2ldonj76&raw=1" }
+  {name:"Dani Mocanu - Caracter de Leu Official Video",url:"https://www.dropbox.com/scl/fi/ich6ejr0m6spji0hliv96/Dani-Mocanu-Caracter-de-Leu-Official-Video.mp3?rlkey=2b2nuyz78olkzb9w7t5vq47ru&st=2ldonj76&raw=1"},
+  {name:"Dani Mocanu - Info de la Napoli Official Video",url:"https://www.dropbox.com/scl/fi/urk4vbuqc9u9aidbdisjm/Dani-Mocanu-Info-de-la-Napoli-Official-Video.mp3?rlkey=lvie3nxj3z8cuy92nv0owiv81&st=2ldonj76&raw=1"}
 ];
-let currentTrack = 0;
-const audio = document.getElementById('audio-element');
-const playPauseBtn = document.getElementById('music-play-pause');
-const trackName = document.getElementById('music-track-name');
-function loadTrack(index) { audio.src = playlist[index].url; trackName.innerText = playlist[index].name; }
-playPauseBtn.onclick = () => { if (audio.paused) { audio.play().then(() => playPauseBtn.innerText = "||").catch(() => {}); } else { audio.pause(); playPauseBtn.innerText = "▶"; } };
-document.getElementById('music-next').onclick = () => { currentTrack = (currentTrack + 1) % playlist.length; loadTrack(currentTrack); audio.play().then(() => playPauseBtn.innerText = "||").catch(() => {}); };
-document.getElementById('music-prev').onclick = () => { currentTrack = (currentTrack - 1 + playlist.length) % playlist.length; loadTrack(currentTrack); audio.play().then(() => playPauseBtn.innerText = "||").catch(() => {}); };
-document.getElementById('music-volume').oninput = e => audio.volume = e.target.value;
-audio.volume = 0.5;
+let currentTrack=0;
+const audio=document.getElementById('audio-element');
+const playPauseBtn=document.getElementById('music-play-pause');
+const trackName=document.getElementById('music-track-name');
+
+function updatePlayButton(){playPauseBtn.textContent=audio.paused?"▶":"Ⅱ";}
+function loadTrack(index){currentTrack=(index+playlist.length)%playlist.length;audio.src=playlist[currentTrack].url;trackName.textContent=playlist[currentTrack].name;}
+playPauseBtn.addEventListener('click',async()=>{if(audio.paused){try{await audio.play()}catch(error){console.warn("Não foi possível iniciar a música:",error)}}else{audio.pause()}updatePlayButton();});
+document.getElementById('music-next').addEventListener('click',async()=>{loadTrack(currentTrack+1);try{await audio.play()}catch(error){console.warn(error)}updatePlayButton();});
+document.getElementById('music-prev').addEventListener('click',async()=>{loadTrack(currentTrack-1);try{await audio.play()}catch(error){console.warn(error)}updatePlayButton();});
+document.getElementById('music-volume').addEventListener('input',event=>audio.volume=Number(event.target.value));
+audio.addEventListener('play',updatePlayButton);
+audio.addEventListener('pause',updatePlayButton);
+audio.addEventListener('ended',()=>{loadTrack(currentTrack+1);audio.play().catch(()=>{});});
+audio.volume=.5;
 loadTrack(currentTrack);
-function showAlert(e) { if (e) e.preventDefault(); const alertBox = document.getElementById('custom-alert'); alertBox.style.display = 'block'; setTimeout(() => alertBox.style.display = 'none', 2000); return false; }
-document.addEventListener('keydown', e => { if (e.ctrlKey && ['u','s','a'].includes(e.key.toLowerCase())) showAlert(e); if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'i')) showAlert(e); });
-const intro = document.getElementById('intro-screen');
-const gallery = document.getElementById('gallery-screen');
-const sections = document.querySelectorAll('.content-section');
-document.getElementById('btn-entrar').onclick = () => { audio.play().then(() => playPauseBtn.innerText = "||").catch(err => console.log("Could not start music:", err)); intro.style.opacity = '0'; setTimeout(() => { intro.style.display = 'none'; gallery.classList.add('active'); updateMarqueeProperties(); }, 1000); };
-function show(id) { sections.forEach(s => s.classList.remove('active')); const target = document.getElementById(id); if (target) target.classList.add('active'); updateMarqueeProperties(); }
-document.getElementById('btn-home').onclick = () => show('section-home');
-document.getElementById('btn-gifs').onclick = () => show('section-gifs');
-document.getElementById('btn-pcback').onclick = () => show('section-pcback');
-document.getElementById('btn-pstyle').onclick = () => show('section-pstyle');
-document.getElementById('btn-pcback-est').onclick = () => show('section-pcback-est');
-document.getElementById('btn-pstyle-est').onclick = () => show('section-pstyle-est');
-function updateMarqueeProperties() { document.querySelectorAll('.animated-bar span, .texto-letreiro-wrapper span').forEach(span => { const parentBar = span.parentElement; span.style.setProperty('--marquee-start', parentBar.offsetWidth + 'px'); span.style.setProperty('--marquee-end', '-' + span.offsetWidth + 'px'); }); }
-window.addEventListener('resize', updateMarqueeProperties);
-const lightbox = document.getElementById('gif-lightbox');
-const lightboxImage = document.getElementById('lightbox-image');
-const zoomImages = document.querySelectorAll('#section-gifs .gif-item img,#section-pcback .gif-item img,#section-pstyle .gif-item img,#section-pcback-est .gif-item img,#section-pstyle-est .gif-item img');
-zoomImages.forEach(img => { img.addEventListener('click', function() { if (!this.getAttribute('src')) return; lightboxImage.src = this.src; lightbox.classList.add('active'); document.body.style.overflow = 'hidden'; }); });
-lightbox.addEventListener('click', function(e) { if (e.target === lightbox) closeLightbox(); });
-document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeLightbox(); });
-function closeLightbox() { lightbox.classList.remove('active'); lightboxImage.src = ''; document.body.style.overflow = 'hidden'; }
+
+function showAlert(event){if(event)event.preventDefault();const alertBox=document.getElementById('custom-alert');alertBox.style.display='block';clearTimeout(showAlert.timer);showAlert.timer=setTimeout(()=>alertBox.style.display='none',2000);return false;}
+document.addEventListener('keydown',event=>{
+  if((event.ctrlKey&&['u','s','a'].includes(event.key.toLowerCase()))||event.key==='F12'||(event.ctrlKey&&event.shiftKey&&event.key.toLowerCase()==='i'))showAlert(event);
+});
+
+const intro=document.getElementById('intro-screen');
+const gallery=document.getElementById('gallery-screen');
+const sections=document.querySelectorAll('.content-section');
+
+document.getElementById('btn-entrar').addEventListener('click',()=>{
+  intro.style.opacity='0';
+  setTimeout(()=>{intro.style.display='none';gallery.classList.add('active');updateMarqueeProperties();},1000);
+});
+
+function show(id){
+  sections.forEach(section=>section.classList.remove('active'));
+  const target=document.getElementById(id);
+  if(target)target.classList.add('active');
+  gallery.scrollTo({top:0,behavior:'smooth'});
+  updateMarqueeProperties();
+}
+document.getElementById('btn-home').addEventListener('click',()=>show('section-home'));
+document.getElementById('btn-gifs').addEventListener('click',()=>show('section-gifs'));
+document.getElementById('btn-pcback').addEventListener('click',()=>show('section-pcback'));
+document.getElementById('btn-pstyle').addEventListener('click',()=>show('section-pstyle'));
+document.getElementById('btn-pcback-est').addEventListener('click',()=>show('section-pcback-est'));
+document.getElementById('btn-pstyle-est').addEventListener('click',()=>show('section-pstyle-est'));
+
+function updateMarqueeProperties(){
+  document.querySelectorAll('.animated-bar span,.texto-letreiro-wrapper span').forEach(span=>{
+    const parent=span.parentElement;
+    span.style.setProperty('--marquee-start',parent.offsetWidth+'px');
+    span.style.setProperty('--marquee-end','-'+span.offsetWidth+'px');
+  });
+}
+window.addEventListener('resize',updateMarqueeProperties);
+window.addEventListener('load',updateMarqueeProperties);
+
+const lightbox=document.getElementById('gif-lightbox');
+const lightboxImage=document.getElementById('lightbox-image');
+document.querySelectorAll('.gif-item img').forEach(img=>{
+  img.addEventListener('click',()=>{
+    if(!img.src)return;
+    lightboxImage.src=img.src;
+    lightbox.classList.add('active');
+    document.body.style.overflow='hidden';
+  });
+});
+function closeLightbox(){
+  lightbox.classList.remove('active');
+  lightboxImage.src='';
+  document.body.style.overflow='';
+}
+lightbox.addEventListener('click',event=>{if(event.target===lightbox)closeLightbox();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeLightbox();});
 </script>
 </body>
 </html>
